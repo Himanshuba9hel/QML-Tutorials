@@ -1,90 +1,97 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
-
+import MyEx_05_Integrate_CPP_and_QML
 
 ApplicationWindow {
     id: window
     width: 640
     height: 480
-    minimumWidth: 200
-    minimumHeight: 250
+    minimumWidth: 320
+    minimumHeight: 280
     visible: true
-    title: qsTr("Hello World")
-    property bool lightMode: Application.styleHints.colorScheme === Qt.Light
-    property color reallyDark: "#1f1f1f"
-    property color dark: "#262626"
-    property color reallyLight: "#e7e7e7"
-    property color light: "#e0e0e0"
+    title: qsTr("Pseudo-Random number generator")
 
-    GridLayout {
-        id: grid
-        columns: width < 400 ? 1 : 2
-        rowSpacing: 0
-        columnSpacing: 0
-        anchors.fill: parent
+    property int randNum: 0
 
-        Rectangle {
-            id: rectangle1
-            color: window.lightMode ? window.reallyLight : window.reallyDark
-            Layout.fillHeight: true
-            Layout.fillWidth: true
+    function updateRangeValidation() {
+        const low = Number(lowValue.currentValue)
+        const high = Number(highValue.currentValue)
+        generateButton.enabled = low < high
+    }
 
-            ColumnLayout {
-                anchors.fill: parent
-                Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
-
-                Label {
-                    id: text1
-                    color: window.lightMode ? window.dark : window.light
-                    font.pixelSize: 120
-                    fontSizeMode: Text.Fit
-                    text: qsTr("Hello World")
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.margins: 16
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
-        }
-
-        Rectangle {
-            id: rectangle2
-            color: window.lightMode ? window.light : window.dark
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-
-            ColumnLayout {
-                anchors.fill: parent
-                Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
-
-                Button {
-                    id: button1
-                    text: window.lightMode ? qsTr("\u263D  Dark mode")
-                                           : qsTr("\u263C  Light mode")
-                    Layout.bottomMargin: 16
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-
-                    contentItem: Text {
-                        text: button1.text
-                        color: window.lightMode ? window.light : window.dark
-                        font: button1.font
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        implicitWidth: 120
-                        implicitHeight: 36
-                        radius: 8
-                        color: window.lightMode ? window.dark : window.light
-                    }
-
-                    onClicked: window.lightMode = !window.lightMode
-                }
-            }
+    Backend {
+        id: myBackend
+        onNumberEmitted: (num) => {
+            window.randNum = num
         }
     }
 
+    Column {
+        anchors.centerIn: parent
+        spacing: 16
+
+        Text {
+            font.pointSize: 11
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "Generate a random number between the selected values"
+        }
+
+        Row {
+            id: myRow
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 15
+
+            ComboBox {
+                id: lowValue
+                textRole: "value"
+                valueRole: "value"
+                model: ListModel {
+                    ListElement { value: "0" }
+                    ListElement { value: "100" }
+                    ListElement { value: "200" }
+                    ListElement { value: "300" }
+                    ListElement { value: "400" }
+                    ListElement { value: "500" }
+                }
+                onCurrentValueChanged: window.updateRangeValidation()
+            }
+
+            ComboBox {
+                id: highValue
+                currentIndex: 1
+                textRole: "value"
+                valueRole: "value"
+                model: ListModel {
+                    ListElement { value: "0" }
+                    ListElement { value: "100" }
+                    ListElement { value: "200" }
+                    ListElement { value: "300" }
+                    ListElement { value: "400" }
+                    ListElement { value: "500" }
+                }
+                onCurrentValueChanged: window.updateRangeValidation()
+            }
+        }
+
+        Button {
+            id: generateButton
+            height: 48
+            width: myRow.width
+            anchors.horizontalCenter: parent.horizontalCenter
+            enabled: Number(lowValue.currentValue) < Number(highValue.currentValue)
+            text: enabled ? "Generate!" : "Right number must be larger"
+
+            onClicked: {
+                myBackend.generateNumber(Number(lowValue.currentValue), Number(highValue.currentValue))
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            font.pointSize: 16
+            font.bold: true
+            text: "Generated Number: " + window.randNum
+        }
+    }
 }
