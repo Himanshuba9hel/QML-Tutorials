@@ -1,0 +1,10 @@
+<RCC>
+    <qresource>
+        <file>CheckBox.qml</file>
+        <file>CheckBoxBetter.qml</file>
+        <file>KDAB_20_Custom_Signal.qml</file>
+        <file>KDAB_20_Custom_Signal.qmlproject</file>
+        <file>checked.svg</file>
+        <file>unchecked.svg</file>
+    </qresource>
+</RCC>
