@@ -1,0 +1,7 @@
+<RCC>
+    <qresource>
+        <file>KDAB_27_Loader.qml</file>
+        <file>KDAB_27_Loader.qmlproject</file>
+        <file>LineEdit.qml</file>
+    </qresource>
+</RCC>
